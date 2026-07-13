@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absen Ustadz - SPM Roudlotut Thullab</title>
+  <!-- SheetJS (async) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" async></script>
+  <style>
+    /* ===== RESET & DASAR ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+      color: #14532d;
+      min-height: 100vh;
+    }
+
+    /* ===== DECORATIVE BACKGROUND ORNAMENTS ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(34,197,94,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(22,163,74,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(74,222,128,0.04) 0%, transparent 50%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ===== ORNAMEN ISLAMI ===== */
+    .header-ornament {
+      text-align: center;
+      font-size: 1.4rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 6px;
+      margin-top: -4px;
+      margin-bottom: 2px;
+      user-select: none;
+    }
+
+    /* ===== LOGO & HEADER ===== */
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .header-logo {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+    .header-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .header-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .header-text .sub {
+      font-size: 0.75rem;
+      opacity: 0.85;
+      display: block;
+      margin-top: 2px;
+    }
+    @media (max-width: 600px) {
+      .header-text h1 { font-size: 0.95rem; }
+      .header-text .sub { font-size: 0.65rem; }
+    }
+
+    /* ===== HEADER & NAV ===== */
+    header {
+      background: linear-gradient(135deg, #065f46, #059669, #10b981);
+      color: white;
+      padding: 14px 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(5,150,105,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #fbbf24, #34d399, #fbbf24);
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    @media (min-width: 600px) { nav { margin-top: 0; } }
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    nav a:hover, nav a.active {
+      background: rgba(255,255,255,0.2);
+      border-color: rgba(255,255,255,0.3);
+      backdrop-filter: blur(4px);
+    }
+
+    /* ===== KONTAINER ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* ===== KARTU ===== */
+    .card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(5,150,105,0.08);
+      border: 1px solid rgba(34,197,94,0.12);
+      backdrop-filter: blur(8px);
+      transition: box-shadow 0.3s;
+    }
+    .card:hover {
+      box-shadow: 0 4px 24px rgba(5,150,105,0.12);
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #bbf7d0;
+      color: #065f46;
+    }
+
+    /* ===== FORM ===== */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: flex-end;
+    }
+    .form-group {
+      flex: 1 1 180px;
+      min-width: 140px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: white;
+      transition: border 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+
+    /* ===== TABEL ABSENSI (7 Jam) — CEXTENG ===== */
+    .jam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .jam-item {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .jam-item:hover { border-color: #93c5fd; }
+    .jam-item.checked {
+      background: #f0fdf4;
+      border-color: #16a34a;
+    }
+    .jam-item .jam-label {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: #1e3a5f;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .jam-item .jam-cek {
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      accent-color: #16a34a;
+      transform: scale(1.2);
+    }
+    .jam-item .jam-status-text {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* status colors */
+    .status-hadir  { color: #16a34a; font-weight: 600; }
+    .status-izin   { color: #ca8a04; font-weight: 600; }
+    .status-sakit  { color: #dc2626; font-weight: 600; }
+    .status-alpha  { color: #6b7280; font-weight: 600; }
+
+    /* ===== TOMBOL ===== */
+    .btn {
+      padding: 11px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: #059669; color: white; }
+    .btn-primary:hover { background: #047857; transform: translateY(-1px); }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-success:hover { background: #15803d; transform: translateY(-1px); }
+    .btn-warning { background: #ca8a04; color: white; }
+    .btn-warning:hover { background: #a16207; transform: translateY(-1px); }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-danger:hover { background: #b91c1c; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: #059669;
+      border: 2px solid #059669;
+    }
+    .btn-outline:hover { background: #059669; color: white; }
+    .btn-sm { padding: 6px 14px; font-size: 0.82rem; }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ===== INFO / STATUS ===== */
+    .info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-hadir  { background: #dcfce7; color: #16a34a; }
+    .badge-izin   { background: #fef9c3; color: #ca8a04; }
+    .badge-sakit  { background: #fee2e2; color: #dc2626; }
+    .badge-alpha  { background: #f3f4f6; color: #6b7280; }
+
+    /* ===== NOTIFIKASI ===== */
+    .notif {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+    .notif.success { background: #dcfce7; color: #15803d; display: block; }
+    .notif.error   { background: #fee2e2; color: #b91c1c; display: block; }
+    .notif.warning { background: #fef9c3; color: #a16207; display: block; }
+
+    /* ===== TABEL REKAP ===== */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 600px;
+    }
+    table th {
+      background: #065f46;
+      color: white;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    table td {
+      padding: 8px;
+      border: 1px solid #bbf7d0;
+      text-align: center;
+    }
+    table tr:nth-child(even) { background: #f0fdf4; }
+    table tr:hover { background: #dcfce7; }
+
+    /* ===== SEARCH ===== */
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 12px 10px 36px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+    .search-box::before {
+      content: '\01F50D';
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+    }
+
+    /* ===== PEMILIH GURU ===== */
+    .teacher-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+    .teacher-item {
+      padding: 8px 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .teacher-item:hover { border-color: #10b981; background: #dcfce7; }
+    .teacher-item.selected { border-color: #059669; background: #bbf7d0; font-weight: 600; }
+
+    /* ===== TOMBOL ICON HAPUS/EDIT ===== */
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+      line-height: 1;
+    }
+    .btn-icon:hover { background: #e2e8f0; }
+    .btn-icon-edit { color: #2563eb; }
+    .btn-icon-hapus { color: #dc2626; }
+    .btn-icon-hapus:hover { background: #fee2e2; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+
+    /* ===== RESPONSIF ===== */
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.05rem; }
+      .container { padding: 12px 10px; }
+      .card { padding: 14px 12px; }
+      .form-group { flex: 1 1 100%; }
+      .jam-grid { grid-template-columns: repeat(2, 1fr); }
+      .teacher-list { grid-template-columns: repeat(2, 1fr); }
+      .btn { width: 100%; justify-content: center; }
+      table { font-size: 0.78rem; }
+      table th, table td { padding: 6px 4px; }
+    }
+    @media (max-width: 400px) {
+      .jam-grid { grid-template-columns: 1fr; }
+      .teacher-list { grid-template-columns: 1fr; }
+    }
+
+    /* ===== HIDE ===== */
+    .hidden { display: none !important; }
+    .hidden-admin { display: none !important; }
+    body.admin-mode .hidden-admin { display: inline-block !important; }
+
+    /* ===== MODAL KONFIRMASI ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .modal-box {
+      background: white;
+      border-radius: 14px;
+      padding: 24px 28px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .modal-box p {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .modal-box .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .modal-box .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .modal-box .modal-actions .btn {
+      min-width: 100px;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======== HEADER ======== -->
+<header>
+  <div class="header-content">
+    <img src="logo.png" alt="Logo SPM" class="header-logo" onerror="this.src='logo.jpg';this.onerror=null;this.style.display=''">
+    <div class="header-text">
+      <h1>Absen Ustadz</h1>
+      <span class="sub">Satuan Pendidikan Muadalah Roudlotut Thullab</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#" id="nav-absensi" class="active" onclick="showPage('absensi')">✏️ Absensi</a>
+    <a href="#" id="nav-rekap" class="hidden-admin" onclick="showPage('rekap')">📊 Rekap Bulanan</a>
+    <a href="#" id="nav-data" class="hidden-admin" onclick="showPage('data')">🗂️ Kelola Data</a>
+    <a href="#" id="btn-admin-login" onclick="adminLogin()" title="Login Admin" style="font-size:1.1rem;">🔒</a>
+    <a href="#" id="btn-admin-logout" class="hidden" onclick="adminLogout()" title="Logout" style="font-size:1.1rem;">🔓</a>
+  </nav>
+</header>
+<div class="header-ornament">❋ ❊ ❋</div>
+
+<div class="container">
+
+  <!-- ======== HALAMAN ABSENSI ======== -->
+  <div id="page-absensi">
+    <div class="card">
+      <h2>✏️ Form Absensi Harian</h2>
+      <div id="notif-absensi" class="notif"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tgl-tahun">📅 Tanggal Hijriyah</label>
+          <div style="display:flex;gap:4px;">
+            <select id="tgl-tanggal" style="flex:1;padding:10px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;background:white;"></select>
+            <select id="tgl-bulan" style="flex:2;padding:10px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;background:white;"></select>
+            <select id="tgl-tahun" style="flex:1;padding:10px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.9rem;background:white;"></select>
+          </div>
+        </div>
+        <div class="form-group" style="flex:2;min-width:220px;">
+          <label for="cari-guru">🔍 Cari Guru</label>
+          <div style="display:flex;gap:6px;">
+            <div class="search-box" style="flex:1;">
+              <input type="text" id="cari-guru" placeholder="Ketik nama guru..." oninput="filterTeachers()">
+            </div>
+            <button class="btn btn-success btn-sm" onclick="tambahGuruCepat()" title="Tambah guru baru" style="white-space:nowrap;padding:10px 14px;">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="teacher-list" id="teacher-list"></div>
+
+      <div id="form-jam" class="hidden" style="margin-top:16px;">
+        <p style="margin-bottom:8px;font-weight:600;color:#1e3a5f;">
+          👤 <span id="selected-teacher-name"></span>
+        </p>
+        <div class="jam-grid" id="jam-grid">
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">
+          <button class="btn btn-primary" onclick="simpanAbsensi()">💾 Simpan Absensi</button>
+          <button class="btn btn-outline" onclick="resetForm()">↻ Reset</button>
+        </div>
+        <div class="info-bar" id="info-simpan"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Data Hari Ini</h2>
+      <div id="ringkasan-hari-ini">
+        <p style="color:#94a3b8;">Pilih tanggal dan guru untuk mulai mengisi absensi.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== HALAMAN REKAP BULANAN ======== -->
+  <div id="page-rekap" class="hidden">
+    <div class="card">
+      <h2>📊 Rekap Absensi Bulanan</h2>
+      <div id="notif-rekap" class="notif"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bulan">Pilih Bulan Hijriyah</label>
+          <select id="bulan">
+            <option value="1">Muharram</option>
+            <option value="2">Safar</option>
+            <option value="3">Rabi'ul Awwal</option>
+            <option value="4">Rabi'ul Akhir</option>
+            <option value="5">Jumadil Awwal</option>
+            <option value="6">Jumadil Akhir</option>
+            <option value="7">Rajab</option>
+            <option value="8">Sya'ban</option>
+            <option value="9">Ramadhan</option>
+            <option value="10">Syawwal</option>
+            <option value="11">Dzulqa'dah</option>
+            <option value="12">Dzulhijjah</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tahun">Tahun Hijriyah</label>
+          <select id="tahun"></select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary" onclick="tampilkanRekap()">🔍 Tampilkan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="rekap-container" style="display:none;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h2 style="border:none;padding:0;margin:0;" id="rekap-title">Rekap Bulanan</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 Download CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportExcel()">📥 Download Excel</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Guru</th>
+              <th>Tanggal</th>
+              <th>Jam 1</th>
+              <th>Jam 2</th>
+              <th>Jam 3</th>
+              <th>Jam 4</th>
+              <th>Jam 5</th>
+              <th>Jam 6</th>
+              <th>Jam 7</th>
+              <th>✅ Hadir</th>
+            </tr>
+          </thead>
+          <tbody id="rekap-body"></tbody>
+        </table>
+      </div>
+      <div id="rekap-ringkasan" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:16px;font-size:0.9rem;"></div>
+    </div>
+  </div>
+
+  <!-- ======== HALAMAN KELOLA DATA ======== -->
+  <div id="page-data" class="hidden">
+    <div class="card">
+      <h2>🗂️ Kelola Data & Pengaturan</h2>
+      <div id="notif-data" class="notif"></div>
+
+      <div style="margin-bottom:16px;">
+        <p style="margin-bottom:8px;"><strong>📋 Daftar Guru Saat Ini:</strong></p>
+        <div id="daftar-guru-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:12px;"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="flex:2;">
+          <label for="tambah-guru-input">Tambah Guru Baru</label>
+          <input type="text" id="tambah-guru-input" placeholder="Nama lengkap guru">
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn btn-success btn-sm" onclick="tambahGuru()">+ Tambah</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="flex:2;">
+          <label for="import-excel-input">📥 Import Guru dari File Excel/CSV</label>
+          <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv">
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary btn-sm" onclick="importDaftarGuru()">📥 Import</button>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;">
+
+      <p style="margin-bottom:10px;font-weight:600;">🛠️ Tools Data</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-success btn-sm" onclick="exportDaftarGuru()">📋 Export Daftar Guru</button>
+        <button class="btn btn-warning btn-sm" onclick="hapusSemuaData()">🗑️ Hapus Semua Data Absensi</button>
+        <button class="btn btn-danger btn-sm" onclick="hapusSemuaGuru()">🗑️ Hapus Semua Guru</button>
+        <button class="btn btn-outline btn-sm" onclick="resetDaftarGuruDefault()">↺ Reset ke Default</button>
+        <button class="btn btn-outline btn-sm" onclick="exportDataJSON()">📤 Backup Data (JSON)</button>
+        <button class="btn btn-success btn-sm" onclick="exportDataJSONMini()">📋 Copy Data untuk Netlify</button>
+        <input type="file" id="import-json" accept=".json" style="display:none" onchange="importDataJSON(event)">
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-json').click()">📥 Restore Data (JSON)</button>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;">
+
+      <p style="margin-bottom:8px;font-weight:600;">🔑 Pengaturan Admin</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+        <span id="fb-status" style="font-size:0.8rem;padding:4px 12px;border-radius:20px;background:#f3f4f6;">💾 Database: Lokal (LocalStorage)</span>
+        <button id="btn-push-netlify" class="btn btn-success btn-sm" onclick="pushDataToNetlify()" style="display:none;">☁️ Push ke Netlify</button>
+      </div>
+      <details style="margin-bottom:10px;font-size:0.85rem;">
+        <summary style="cursor:pointer;color:#2563eb;font-weight:600;">🔧 Setup Database Online (Netlify Blobs)</summary>
+        <div style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+          <p style="margin-bottom:8px;"><strong>Cara deploy ke Netlify (gratis):</strong></p>
+          <ol style="padding-left:20px;margin-bottom:10px;line-height:1.7;">
+            <li>Buka <a href="https://app.netlify.com/drop" target="_blank">app.netlify.com/drop</a></li>
+            <li>Seret folder <strong>absensi-guru</strong> dari Desktop ke halaman Netlify</li>
+            <li>Netlify akan memberi link: <code>https://namaproject.netlify.app</code></li>
+            <li>Database otomatis aktif — semua orang yang buka link ini lihat data yang SAMA</li>
+          </ol>
+          <p style="font-size:0.85rem;color:#64748b;">
+            💡 <strong>Catatan:</strong> Netlify Blobs adalah database bawaan Netlify. 
+            Admin cukup mengelola data (tambah guru, dll), dan semua pengguna otomatis melihat data terbaru.
+          </p>
+        </div>
+      </details>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="password" id="admin-new-pass" placeholder="Password admin baru" style="padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.85rem;flex:1;min-width:150px;">
+        <button class="btn btn-primary btn-sm" onclick="ubahPasswordAdmin()">🔑 Ganti Password</button>
+        <span id="admin-pass-info" style="font-size:0.8rem;color:#94a3b8;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⏰ Pengaturan Nama Jam Pelajaran</h2>
+      <div id="notif-label" class="notif"></div>
+      <p style="font-size:0.85rem;color:#64748b;margin-bottom:12px;">Ubah nama setiap jam sesuai mata pelajaran di sekolah Anda.</p>
+      <div id="label-jam-editor" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:12px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="simpanLabelJamDariForm()">💾 Simpan Nama Jam</button>
+        <button class="btn btn-outline btn-sm" onclick="resetLabelJamForm()">↻ Reset ke Default</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📖 Panduan & Catatan</h2>
+      <div style="font-size:0.88rem;line-height:1.7;">
+        <p><strong>📌 Cara Penggunaan:</strong></p>
+        <ol style="padding-left:20px;margin-bottom:12px;">
+          <li>Buka tab <strong>Absensi</strong>, pilih tanggal, cari nama guru, lalu klik nama guru.</li>
+          <li>Isi status untuk setiap jam (Hadir / Izin / Sakit / Alpha).</li>
+          <li>Klik <strong>Simpan Absensi</strong> — data tersimpan di browser (LocalStorage).</li>
+          <li>Untuk melihat rekap bulanan, buka tab <strong>Rekap Bulanan</strong>.</li>
+        </ol>
+
+        <p><strong>☁️ Migrasi ke Database Nanti:</strong></p>
+        <p>Saat ini data disimpan di <strong>LocalStorage</strong> browser. Data akan hilang jika:</p>
+        <ul style="padding-left:20px;margin-bottom:12px;">
+          <li>Cache browser dibersihkan / dihapus.</li>
+          <li>Akses dari perangkat / browser berbeda.</li>
+        </ul>
+        <p>Untuk migrasi ke database online, deploy folder ini ke <strong>Netlify Drop</strong>. Database Netlify Blobs otomatis aktif. Detail ada di menu Kelola Data → Setup Database Online.</p>
+        <p style="margin-top:8px;">Gunakan tombol <strong>Backup Data (JSON)</strong> untuk mencadangkan data sebelum migrasi.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Absen Ustadz — SPM Roudlotut Thullab &mdash; Data disimpan di LocalStorage browser
+</footer>
+
+<!-- ===== MODAL KONFIRMASI ===== -->
+<div id="modal-overlay" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:9999;" onclick="if(event.target===this) tutupModal()">
+  <div class="modal-box" id="modal-box">
+    <p id="modal-text"></p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="modal-yes">Ya</button>
+      <button class="btn btn-outline" onclick="tutupModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL LOGIN ADMIN ===== -->
+<div id="admin-modal" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;" onclick="if(event.target===this) tutupAdminModal()">
+  <div class="modal-box" style="max-width:350px;">
+    <p style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">🔒 Admin Area</p>
+    <p style="font-size:0.85rem;color:#64748b;margin-bottom:16px;">Masukkan password admin untuk mengakses pengaturan.</p>
+    <input type="password" id="admin-pass-input" placeholder="Password" style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:1rem;margin-bottom:14px;text-align:center;">
+    <p id="admin-pass-error" style="font-size:0.82rem;color:#dc2626;display:none;margin-bottom:8px;">❌ Password salah! Coba: <strong>Absen Ustadz</strong> (huruf besar/kecil tidak masalah)</p>
+    <p id="admin-pass-reset" style="font-size:0.82rem;margin-bottom:8px;display:none;">
+      <a href="#" onclick="resetAdminPassword();return false;" style="color:#2563eb;">🔑 Lupa password? Reset ke default</a>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="adminLoginSubmit()" style="flex:1;">🔓 Masuk</button>
+      <button class="btn btn-outline" onclick="tutupAdminModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== MODAL KONFIRMASI =====
+var modalCallback = null;
+
+function showConfirmModal(msg, onYes) {
+  var overlay = document.getElementById('modal-overlay');
+  document.getElementById('modal-text').textContent = msg;
+  overlay.style.display = 'flex';
+  overlay.classList.remove('hidden');
+  modalCallback = onYes;
+  document.getElementById('modal-yes').onclick = function() {
+    tutupModal();
+    if (modalCallback) modalCallback();
+  };
+}
+
+function tutupModal() {
+  var overlay = document.getElementById('modal-overlay');
+  overlay.style.display = 'none';
+  overlay.classList.add('hidden');
+}
+
+// ===== FUNGSI ADMIN =====
+var ADMIN_PASS_DEFAULT = 'Absen Ustadz';
+
+function isAdmin() {
+  return sessionStorage.getItem('is_admin') === 'true';
+}
+
+function setAdmin(v) {
+  if (v) { sessionStorage.setItem('is_admin', 'true'); }
+  else { sessionStorage.removeItem('is_admin'); }
+}
+
+function adminLogin() {
+  document.getElementById('admin-pass-input').value = '';
+  document.getElementById('admin-pass-error').style.display = 'none';
+  var m = document.getElementById('admin-modal');
+  m.style.display = 'flex';
+  m.classList.remove('hidden');
+  setTimeout(function() { document.getElementById('admin-pass-input').focus(); }, 100);
+}
+
+function tutupAdminModal() {
+  var m = document.getElementById('admin-modal');
+  m.style.display = 'none';
+  m.classList.add('hidden');
+}
+
+function adminLoginSubmit() {
+  var pass = document.getElementById('admin-pass-input').value;
+  // Case insensitive + trim spasi
+  if (pass.trim().toLowerCase() === getAdminPass().toLowerCase()) {
+    // Simpan dengan format yang benar
+    localStorage.setItem('admin_password', getAdminPass());
+    setAdmin(true);
+    tutupAdminModal();
+    document.body.classList.add('admin-mode');
+    document.getElementById('btn-admin-login').classList.add('hidden');
+    document.getElementById('btn-admin-logout').classList.remove('hidden');
+    document.getElementById('admin-pass-error').style.display = 'none';
+    document.getElementById('admin-pass-reset').style.display = 'none';
+    // Jika di Netlify, push data admin ke cloud
+    if (netlifyReady) {
+      console.log('☁️ Admin login — push data ke cloud...');
+      pushToNetlify('daftar_guru', getGuruList());
+      pushToNetlify('data_absensi', getDataAbsensi());
+      pushToNetlify('pengaturan', getPengaturanObj());
+    }
+  } else {
+    document.getElementById('admin-pass-error').style.display = 'block';
+    document.getElementById('admin-pass-reset').style.display = 'block';
+  }
+}
+
+function resetAdminPassword() {
+  localStorage.setItem('admin_password', ADMIN_PASS_DEFAULT);
+  document.getElementById('admin-pass-input').value = ADMIN_PASS_DEFAULT;
+  document.getElementById('admin-pass-error').style.display = 'none';
+  document.getElementById('admin-pass-reset').style.display = 'none';
+  document.getElementById('admin-pass-input').focus();
+}
+
+function adminLogout() {
+  setAdmin(false);
+  document.body.classList.remove('admin-mode');
+  document.getElementById('btn-admin-login').classList.remove('hidden');
+    document.getElementById('btn-admin-logout').classList.add('hidden');
+  // Kembali ke halaman absensi
+  showPage('absensi');
+}
+
+function cekStatusAdmin() {
+  if (isAdmin()) {
+    document.body.classList.add('admin-mode');
+    document.getElementById('btn-admin-login').classList.add('hidden');
+    document.getElementById('btn-admin-logout').classList.remove('hidden');
+  }
+}
+
+function adminLogout() {
+  setAdmin(false);
+  document.body.classList.remove('admin-mode');
+  document.getElementById('btn-admin-login').classList.remove('hidden');
+    document.getElementById('btn-admin-logout').classList.add('hidden');
+  // Kembali ke halaman absensi
+  showPage('absensi');
+}
+
+</script>
+
+<!-- ============================================================ -->
+<!-- ===================== JAVASCRIPT =========================== -->
+<script>
+// ======================================================================
+// DATA MASTER
+// ======================================================================
+
+// Daftar guru default (bisa ditambah/dikurangi)
+var GURU_DEFAULT = [
+  'Ahmad Fauzi, S.Pd.I',
+  'Nurul Hidayah, S.Pd',
+  'Muhammad Rizki, S.Kom',
+  'Siti Aisyah, S.Ag',
+  'Bambang Supriyadi, S.Pd',
+  'Dewi Sartika, S.Si',
+  'Hasan Basri, S.Pd.I',
+  'Fitriani Lubis, S.Pd',
+  'Rudi Hartono, S.E',
+  'Zainab Harahap, S.Ag',
+  'Abdul Malik, S.Pd',
+  'Rina Marlina, S.Si',
+  'Syahrul Ramadhan, S.Kom',
+  'Mardiah Nasution, S.Pd.I',
+  'Irfan Maulana, S.Pd',
+  'Tuti Alawiyah, S.Ag'
+];
+
+// ======================================================================
+// 🔥 NETLIFY — Database Online via Netlify Blobs
+// ======================================================================
+// Data otomatis tersimpan di Netlify Cloud saat website di-deploy.
+// Semua pengguna akan melihat data yang sama.
+// ======================================================================
+
+var NETLIFY_API = '/api';
+var netlifyReady = false;
+var netlifyCheckDone = false;
+
+function isNetlify() {
+  return window.location.hostname.indexOf('netlify.app') >= 0 ||
+         window.location.hostname.indexOf('.netlify.') >= 0;
+}
+
+function initNetlifyDb() {
+  if (netlifyCheckDone) return;
+  netlifyCheckDone = true;
+  if (!isNetlify()) {
+    console.log('🏠 Mode lokal — gunakan LocalStorage');
+    return;
+  }
+  // Cek koneksi ke API
+  fetch(NETLIFY_API + '?key=ping')
+    .then(function(r) { return r.json(); })
+    .then(function() {
+      netlifyReady = true;
+      console.log('☁️ Netlify DB: terhubung!');
+      syncFromNetlify();
+    })
+    .catch(function() {
+      console.log('⚠️ Netlify API tidak merespon, fallback ke LocalStorage');
+    });
+}
+
+function syncFromNetlify() {
+  if (!netlifyReady) return;
+  fetch(NETLIFY_API + '?key=all')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var cloudHasGuru = data.daftar_guru && data.daftar_guru.length > 0;
+      var cloudHasAbsensi = data.data_absensi && data.data_absensi.length > 0;
+
+      if (cloudHasGuru) {
+        localStorage.setItem('daftar_guru', JSON.stringify(data.daftar_guru));
+        cachedGuru = data.daftar_guru;
+      }
+      if (cloudHasAbsensi) {
+        localStorage.setItem('data_absensi', JSON.stringify(data.data_absensi));
+        cachedAbsensi = data.data_absensi;
+      }
+      if (data.pengaturan) {
+        if (data.pengaturan.label_jam) {
+          localStorage.setItem('label_jam', JSON.stringify(data.pengaturan.label_jam));
+          cachedLabel = data.pengaturan.label_jam;
+        }
+        if (data.pengaturan.admin_password) {
+          localStorage.setItem('admin_password', data.pengaturan.admin_password);
+        }
+      }
+
+      // Jika admin login dan cloud kosong, push data lokal ke cloud
+      if (isAdmin() && (!cloudHasGuru)) {
+        console.log('☁️ Admin terdeteksi — push data lokal ke cloud...');
+        pushToNetlify('daftar_guru', getGuruList());
+        pushToNetlify('data_absensi', getDataAbsensi());
+        pushToNetlify('pengaturan', getPengaturanObj());
+      }
+
+      renderTeacherList();
+      renderDataPage();
+      renderRingkasanHariIni();
+      if (document.getElementById('label-jam-editor')) renderLabelJamEditor();
+    })
+    .catch(function(e) { console.log('Sync error:', e); });
+}
+
+function pushDataToNetlify() {
+  var apiUrl = NETLIFY_API;
+  // Jika dari file lokal, minta URL Netlify
+  if (!netlifyReady) {
+    var url = prompt('Masukkan URL Netlify Anda:\n(contoh: https://capable-ganache-58ea22.netlify.app)');
+    if (!url) return;
+    apiUrl = url.replace(/\/+$/, '') + '/api';
+  }
+
+  var guru = getGuruList();
+  var absensi = getDataAbsensi();
+  var pengaturan = getPengaturanObj();
+
+  var p1 = fetch(apiUrl, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ key:'daftar_guru', data: guru }) });
+  var p2 = fetch(apiUrl, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ key:'data_absensi', data: absensi }) });
+  var p3 = fetch(apiUrl, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ key:'pengaturan', data: pengaturan }) });
+
+ Promise.all([p1, p2, p3]).then(function() {
+    alert('✅ Semua data berhasil di-push ke Netlify!\n' +
+          'Guru: ' + guru.length + '\n' +
+          'Absensi: ' + absensi.length + ' entri\n\n' +
+          'Sekarang semua pengguna akan melihat data yang sama.');
+  }).catch(function(e) {
+    alert('❌ Gagal: ' + e.message);
+  });
+}
+
+// Kirim data tunggal ke Netlify (dipanggil oleh simpanGuruList, dll)
+function pushToNetlify(key, data) {
+  if (!netlifyReady) return;
+  fetch(NETLIFY_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: key, data: data })
+  }).catch(function(e) { console.log('Push error:', e); });
+}
+
+// ======================================================================
+// FUNGSI BANTU LOCALSTORAGE + FIRESTORE
+// ======================================================================
+
+var LABEL_JAM_DEFAULT = ['Jam Ke-1','Jam Ke-2','Jam Ke-3','Jam Ke-4','Jam Ke-5','Jam Ke-6','Jam Ke-7'];
+var cachedGuru = null;
+var cachedAbsensi = null;
+var cachedLabel = null;
+
+function getGuruList() {
+  if (cachedGuru) return cachedGuru;
+  var data = localStorage.getItem('daftar_guru');
+  if (data) {
+    try { cachedGuru = JSON.parse(data); return cachedGuru; } catch(e) {}
+  }
+  localStorage.setItem('daftar_guru', JSON.stringify(GURU_DEFAULT));
+  cachedGuru = GURU_DEFAULT.slice();
+  return cachedGuru;
+}
+
+function simpanGuruList(list) {
+  cachedGuru = list;
+  localStorage.setItem('daftar_guru', JSON.stringify(list));
+  pushToNetlify('daftar_guru', list);
+}
+
+function getLabelJam() {
+  if (cachedLabel) return cachedLabel;
+  var data = localStorage.getItem('label_jam');
+  if (data) {
+    try { cachedLabel = JSON.parse(data); return cachedLabel; } catch(e) {}
+  }
+  cachedLabel = LABEL_JAM_DEFAULT.slice();
+  return cachedLabel;
+}
+
+function simpanLabelJam(arr) {
+  cachedLabel = arr;
+  localStorage.setItem('label_jam', JSON.stringify(arr));
+  pushToNetlify('pengaturan', getPengaturanObj());
+}
+
+function getPengaturanObj() {
+  return {
+    label_jam: getLabelJam(),
+    admin_password: localStorage.getItem('admin_password') || ADMIN_PASS_DEFAULT
+  };
+}
+
+function resetLabelJam() {
+  simpanLabelJam(LABEL_JAM_DEFAULT);
+}
+
+function getDataAbsensi() {
+  if (cachedAbsensi) return cachedAbsensi;
+  var data = localStorage.getItem('data_absensi');
+  if (data) {
+    try { cachedAbsensi = JSON.parse(data); return cachedAbsensi; } catch(e) { return []; }
+  }
+  return [];
+}
+
+function simpanDataAbsensi(data) {
+  cachedAbsensi = data;
+  localStorage.setItem('data_absensi', JSON.stringify(data));
+  pushToNetlify('data_absensi', data);
+}
+
+function getAdminPass() {
+  var p = localStorage.getItem('admin_password');
+  // Jika masih pakai password lama, ganti ke yang baru
+  if (p === 'admin123' || p === 'admin') {
+    localStorage.setItem('admin_password', ADMIN_PASS_DEFAULT);
+    return ADMIN_PASS_DEFAULT;
+  }
+  if (p) return p;
+  localStorage.setItem('admin_password', ADMIN_PASS_DEFAULT);
+  return ADMIN_PASS_DEFAULT;
+}
+
+function ubahPasswordAdmin() {
+  var input = document.getElementById('admin-new-pass');
+  var pass = input.value.trim();
+  if (!pass || pass.length < 4) {
+    document.getElementById('admin-pass-info').textContent = '⚠️ Minimal 4 karakter!';
+    return;
+  }
+  localStorage.setItem('admin_password', pass);
+  pushToNetlify('pengaturan', getPengaturanObj());
+  input.value = '';
+  document.getElementById('admin-pass-info').textContent = '✅ Password berhasil diganti!';
+  setTimeout(function() {
+    document.getElementById('admin-pass-info').textContent = '';
+  }, 3000);
+}
+
+function simpanConfigNetlify() {
+  alert('☁️ Database otomatis aktif setelah di-deploy ke Netlify.\n' +
+        '1. Upload folder "absensi-guru" ke Netlify Drop\n' +
+        '2. Aplikasi otomatis menggunakan Netlify Blobs\n' +
+        '3. Semua data tersimpan di cloud & bisa diakses bersama');
+}
+
+function hapusConfigNetlify() {
+  alert('Fitur ini tidak diperlukan. Database Netlify otomatis aktif saat di-deploy.');
+}
+
+// ======================================================================
+// FUNGSI TANGGAL HIJRIYAH
+// ======================================================================
+
+var BULAN_HIJRI = ['','Muharram','Safar','Rabi\'ul Awwal','Rabi\'ul Akhir','Jumadil Awwal','Jumadil Akhir','Rajab','Sya\'ban','Ramadhan','Syawwal','Dzulqa\'dah','Dzulhijjah'];
+
+// Konversi Gregorian → Hijri (algoritma Umm al-Qura)
+function gregToHijri(gy, gm, gd) {
+  var jd = Math.floor((1461 * (gy + 4800 + Math.floor((gm - 14) / 12))) / 4) +
+           Math.floor((367 * (gm - 2 - 12 * Math.floor((gm - 14) / 12))) / 12) -
+           Math.floor((3 * Math.floor((gy + 4900 + Math.floor((gm - 14) / 12)) / 100)) / 4) + gd - 32075;
+  var l = jd - 1948440 + 10632;
+  var n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  var j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+  l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+  var m = Math.floor((24 * l) / 709);
+  var d = l - Math.floor((709 * m) / 24);
+  var y = 30 * n + j - 30;
+  return { y: y, m: m, d: d };
+}
+
+function getHijriSekarang() {
+  var now = new Date();
+  return gregToHijri(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
+
+function getSelectedDate() {
+  var d = document.getElementById('tgl-tanggal').value;
+  var m = document.getElementById('tgl-bulan').value;
+  var y = document.getElementById('tgl-tahun').value;
+  if (!d || !m || !y) return '';
+  return y + '-' + (m.length === 1 ? '0' + m : m) + '-' + (d.length === 1 ? '0' + d : d);
+}
+
+function initHijriPicker() {
+  // Day 1-30
+  var selDay = document.getElementById('tgl-tanggal');
+  selDay.innerHTML = '';
+  for (var d = 1; d <= 30; d++) {
+    var opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = d;
+    selDay.appendChild(opt);
+  }
+
+  // Month (Hijri names)
+  var selMonth = document.getElementById('tgl-bulan');
+  selMonth.innerHTML = '';
+  for (var m = 1; m <= 12; m++) {
+    var opt2 = document.createElement('option');
+    opt2.value = m;
+    opt2.textContent = BULAN_HIJRI[m];
+    selMonth.appendChild(opt2);
+  }
+
+  // Year range
+  var selYear = document.getElementById('tgl-tahun');
+  selYear.innerHTML = '';
+  var now = getHijriSekarang();
+  for (var y = now.y - 3; y <= now.y + 3; y++) {
+    var opt3 = document.createElement('option');
+    opt3.value = y;
+    opt3.textContent = y + ' H';
+    if (y === now.y) opt3.selected = true;
+    selYear.appendChild(opt3);
+  }
+
+  // Set today
+  selDay.value = now.d;
+  selMonth.value = now.m;
+}
+
+function initTahunHijri() {
+  var sel = document.getElementById('tahun');
+  var now = getHijriSekarang();
+  for (var y = now.y - 3; y <= now.y + 3; y++) {
+    var opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y + ' H';
+    if (y === now.y) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function getBulanNama(bulanIndex) {
+  return BULAN_HIJRI[bulanIndex] || '';
+}
+
+function formatTanggal(tgl) {
+  if (!tgl) return '';
+  var parts = tgl.split('-');
+  var bln = parseInt(parts[1]);
+  return parseInt(parts[2]) + ' ' + getBulanNama(bln) + ' ' + parts[0] + ' H';
+}
+
+function getDataAbsensi() {
+  var data = localStorage.getItem('data_absensi');
+  if (data) {
+    try { return JSON.parse(data); } catch(e) { return []; }
+  }
+  return [];
+}
+
+function simpanDataAbsensi(data) {
+  localStorage.setItem('data_absensi', JSON.stringify(data));
+}
+
+function showNotif(id, msg, tipe) {
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'notif ' + tipe;
+  setTimeout(function() { el.className = 'notif'; }, 4000);
+}
+
+// ======================================================================
+// NAVIGASI HALAMAN
+// ======================================================================
+
+function showPage(page) {
+  // Proteksi: hanya admin bisa akses rekap & data
+  if ((page === 'rekap' || page === 'data') && !isAdmin()) {
+    adminLogin();
+    return;
+  }
+  var pages = document.querySelectorAll('[id^="page-"]');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.add('hidden');
+
+  var links = document.querySelectorAll('nav a');
+  for (var i = 0; i < links.length; i++) links[i].classList.remove('active');
+
+  document.getElementById('page-' + page).classList.remove('hidden');
+  document.getElementById('nav-' + page).classList.add('active');
+
+  if (page === 'absensi') renderTeacherList();
+  if (page === 'rekap') {
+    var container = document.getElementById('rekap-container');
+    if (container.style.display !== 'none') tampilkanRekap();
+  }
+  if (page === 'data') renderDataPage();
+}
+
+// ======================================================================
+// HALAMAN ABSENSI
+// ======================================================================
+
+function renderTeacherList() {
+  var list = getGuruList();
+  var q = document.getElementById('cari-guru').value.toLowerCase();
+  var container = document.getElementById('teacher-list');
+  container.innerHTML = '';
+
+  var filtered = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].toLowerCase().indexOf(q) !== -1) filtered.push(list[i]);
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<p style="color:#94a3b8;padding:12px;text-align:center;">Tidak ada guru ditemukan.</p>';
+    return;
+  }
+
+  for (var j = 0; j < filtered.length; j++) {
+    (function(nama) {
+      var div = document.createElement('div');
+      div.className = 'teacher-item';
+      div.textContent = nama;
+      div.onclick = function() { pilihGuru(nama, div); };
+      container.appendChild(div);
+    })(filtered[j]);
+  }
+}
+
+function filterTeachers() {
+  renderTeacherList();
+}
+
+var selectedTeacher = null;
+
+function pilihGuru(nama, el) {
+  var items = document.querySelectorAll('.teacher-item');
+  for (var i = 0; i < items.length; i++) items[i].classList.remove('selected');
+  if (el) el.classList.add('selected');
+
+  selectedTeacher = nama;
+  document.getElementById('selected-teacher-name').textContent = nama;
+  document.getElementById('form-jam').classList.remove('hidden');
+
+  cekDataSudahAda();
+}
+
+function buildJamGrid() {
+  var grid = document.getElementById('jam-grid');
+  grid.innerHTML = '';
+  var labelJam = getLabelJam();
+
+  for (var i = 1; i <= 7; i++) {
+    (function(idx) {
+      var div = document.createElement('div');
+      div.className = 'jam-item';
+      div.id = 'jam-item-' + idx;
+
+      var label = document.createElement('span');
+      label.className = 'jam-label';
+      label.textContent = labelJam[idx-1];
+      div.appendChild(label);
+
+      var cek = document.createElement('input');
+      cek.type = 'checkbox';
+      cek.className = 'jam-cek';
+      cek.id = 'jam-cek-' + idx;
+      cek.onchange = function() {
+        toggleJam(idx);
+      };
+      div.appendChild(cek);
+
+      var statusText = document.createElement('span');
+      statusText.className = 'jam-status-text';
+      statusText.id = 'jam-status-' + idx;
+      statusText.textContent = '';
+      div.appendChild(statusText);
+
+      // Klik div = toggle checkbox
+      div.onclick = function(e) {
+        if (e.target !== cek) {
+          cek.checked = !cek.checked;
+          toggleJam(idx);
+        }
+      };
+
+      grid.appendChild(div);
+    })(i);
+  }
+}
+
+function toggleJam(idx) {
+  var cek = document.getElementById('jam-cek-' + idx);
+  var item = document.getElementById('jam-item-' + idx);
+  var statusText = document.getElementById('jam-status-' + idx);
+  if (cek.checked) {
+    item.classList.add('checked');
+    statusText.textContent = '✅ Hadir';
+    statusText.style.color = '#16a34a';
+  } else {
+    item.classList.remove('checked');
+    statusText.textContent = '';
+  }
+  updatePreview();
+}
+
+function getJamStatus(idx) {
+  var cek = document.getElementById('jam-cek-' + idx);
+  return cek && cek.checked ? 'Hadir' : 'Alpha';
+}
+
+function cekDataSudahAda() {
+  var tgl = getSelectedDate();
+  if (!tgl || !selectedTeacher) return;
+
+  var data = getDataAbsensi();
+  var existing = null;
+  for (var i = 0; i < data.length; i++) {
+    if (data[i].tanggal === tgl && data[i].guru === selectedTeacher) {
+      existing = data[i];
+      break;
+    }
+  }
+
+  var info = document.getElementById('info-simpan');
+  if (existing) {
+    for (var j = 1; j <= 7; j++) {
+      var cek = document.getElementById('jam-cek-' + j);
+      if (cek) {
+        cek.checked = (existing.jam[j] === 'Hadir');
+        toggleJam(j);
+      }
+    }
+    info.innerHTML = '<span style="color:#ca8a04;">⚠️ Data untuk ' + selectedTeacher + ' pada ' + formatTanggal(tgl) + ' sudah tersimpan. Simpan ulang untuk memperbarui.</span>';
+  } else {
+    // Data baru — semua checkbox kosong (default Alpha)
+    for (var k = 1; k <= 7; k++) {
+      var cek2 = document.getElementById('jam-cek-' + k);
+      if (cek2) {
+        cek2.checked = false;
+        toggleJam(k);
+      }
+    }
+    info.innerHTML = '<span style="color:#6b7280;">📝 Centang jam yang dihadiri guru. Kosong = Alpha.</span>';
+  }
+  updatePreview();
+}
+
+function updatePreview() {
+  var hadir = 0, alpha = 0;
+  for (var i = 1; i <= 7; i++) {
+    if (getJamStatus(i) === 'Hadir') hadir++; else alpha++;
+  }
+  var info = document.getElementById('info-simpan');
+  var text = '📊 ' + hadir + ' dari 7 jam terisi';
+
+  if (info.innerHTML.indexOf('⚠️') === -1) {
+    info.innerHTML = text;
+  } else {
+    if (info.innerHTML.indexOf('📊') === -1) {
+      info.innerHTML = info.innerHTML + ' · ' + text;
+    } else {
+      info.innerHTML = info.innerHTML.replace(/📊 .+/, text);
+    }
+  }
+}
+
+function simpanAbsensi() {
+  var tgl = getSelectedDate();
+  if (!tgl) { showNotif('notif-absensi', '❌ Silakan pilih tanggal!', 'error'); return; }
+  if (!selectedTeacher) { showNotif('notif-absensi', '❌ Silakan pilih guru!', 'error'); return; }
+
+  var jam = {};
+  for (var i = 1; i <= 7; i++) {
+    jam[i] = getJamStatus(i);
+  }
+
+  var data = getDataAbsensi();
+  var idx = -1;
+  for (var j = 0; j < data.length; j++) {
+    if (data[j].tanggal === tgl && data[j].guru === selectedTeacher) {
+      idx = j;
+      break;
+    }
+  }
+
+  var entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    tanggal: tgl,
+    guru: selectedTeacher,
+    jam: jam,
+    createdAt: new Date().toISOString()
+  };
+
+  if (idx >= 0) {
+    entry.id = data[idx].id;
+    entry.createdAt = data[idx].createdAt;
+    data[idx] = entry;
+    showNotif('notif-absensi', '✅ Data ' + selectedTeacher + ' (' + formatTanggal(tgl) + ') berhasil diperbarui!', 'success');
+  } else {
+    data.push(entry);
+    showNotif('notif-absensi', '✅ Absensi ' + selectedTeacher + ' (' + formatTanggal(tgl) + ') berhasil disimpan!', 'success');
+  }
+
+  simpanDataAbsensi(data);
+  cekDataSudahAda();
+  renderRingkasanHariIni();
+}
+
+function resetForm() {
+  selectedTeacher = null;
+  document.getElementById('cari-guru').value = '';
+  document.getElementById('form-jam').classList.add('hidden');
+  document.getElementById('info-simpan').innerHTML = '';
+  var items = document.querySelectorAll('.teacher-item');
+  for (var i = 0; i < items.length; i++) items[i].classList.remove('selected');
+  renderTeacherList();
+  showNotif('notif-absensi', '↻ Form telah direset.', 'warning');
+}
+
+function renderRingkasanHariIni() {
+  var tgl = getSelectedDate();
+  var container = document.getElementById('ringkasan-hari-ini');
+
+  if (!tgl) {
+    container.innerHTML = '<p style="color:#94a3b8;">Pilih tanggal untuk melihat ringkasan.</p>';
+    return;
+  }
+
+  var allData = getDataAbsensi();
+  var data = [];
+  for (var i = 0; i < allData.length; i++) {
+    if (allData[i].tanggal === tgl) data.push(allData[i]);
+  }
+
+  if (data.length === 0) {
+    container.innerHTML = '<p style="color:#94a3b8;">Belum ada data absensi untuk ' + formatTanggal(tgl) + '.</p>';
+    return;
+  }
+
+  var html = '<p style="margin-bottom:8px;font-weight:600;">📅 ' + formatTanggal(tgl) + ' — ' + data.length + ' guru terisi</p>';
+  html += '<div class="table-wrapper"><table><thead><tr><th>Guru</th>';
+  for (var k = 1; k <= 7; k++) html += '<th>Jam ' + k + '</th>';
+  html += '</tr></thead><tbody>';
+
+  data.sort(function(a,b) { return a.guru.localeCompare(b.guru); });
+
+  for (var d = 0; d < data.length; d++) {
+    html += '<tr><td style="text-align:left;font-weight:600;">' + data[d].guru + '</td>';
+    for (var h = 1; h <= 7; h++) {
+      var st = data[d].jam[h] || 'Alpha';
+      html += '<td class="status-hadir">' + (st === 'Hadir' ? '✅' : '') + '</td>';
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+// ======================================================================
+// HALAMAN REKAP BULANAN
+// ======================================================================
+
+function tampilkanRekap() {
+  var bulan = parseInt(document.getElementById('bulan').value);
+  var tahun = parseInt(document.getElementById('tahun').value);
+  var container = document.getElementById('rekap-container');
+  var body = document.getElementById('rekap-body');
+  var title = document.getElementById('rekap-title');
+  var ringkasan = document.getElementById('rekap-ringkasan');
+
+  title.textContent = '📊 Rekap ' + getBulanNama(bulan) + ' ' + tahun + ' H';
+
+  var allData = getDataAbsensi();
+  var filterTgl = [];
+  for (var i = 0; i < allData.length; i++) {
+    var parts = allData[i].tanggal.split('-');
+    if (parseInt(parts[0]) === tahun && parseInt(parts[1]) === bulan) {
+      filterTgl.push(allData[i]);
+    }
+  }
+
+  if (filterTgl.length === 0) {
+    showNotif('notif-rekap', '📭 Tidak ada data untuk ' + getBulanNama(bulan) + ' ' + tahun + '.', 'warning');
+    container.style.display = 'none';
+    return;
+  }
+
+  container.style.display = 'block';
+  showNotif('notif-rekap', '📊 Menampilkan ' + filterTgl.length + ' data absensi.', 'success');
+
+  filterTgl.sort(function(a,b) {
+    if (a.tanggal !== b.tanggal) return a.tanggal.localeCompare(b.tanggal);
+    return a.guru.localeCompare(b.guru);
+  });
+
+  var no = 0;
+  var totalHadir = 0;
+  var rows = '';
+
+  for (var d = 0; d < filterTgl.length; d++) {
+    no++;
+    var h = filterTgl[d].jam;
+    var cHadir = 0;
+    for (var j = 1; j <= 7; j++) {
+      var st = h[j] || 'Hadir';
+      if (st === 'Hadir') cHadir++;
+    }
+    totalHadir += cHadir;
+
+    rows += '<tr>';
+    rows += '<td>' + no + '</td>';
+    rows += '<td style="text-align:left;font-weight:600;">' + filterTgl[d].guru + '</td>';
+    rows += '<td>' + formatTanggal(filterTgl[d].tanggal) + '</td>';
+    for (var k = 1; k <= 7; k++) {
+      var st2 = h[k] || 'Hadir';
+      rows += '<td class="status-hadir">' + (st2 === 'Hadir' ? '✅' : '') + '</td>';
+    }
+    rows += '<td>' + cHadir + '</td>';
+    rows += '</tr>';
+  }
+
+  body.innerHTML = rows;
+
+  ringkasan.innerHTML =
+    '<span style="background:#dcfce7;padding:6px 14px;border-radius:20px;">✅ Hadir: <strong>' + totalHadir + '</strong></span>' +
+    '<span style="background:#e0e7ff;padding:6px 14px;border-radius:20px;">👥 Total Entri: <strong>' + filterTgl.length + '</strong></span>';
+}
+
+// ======================================================================
+// EXPORT — CSV & EXCEL
+// ======================================================================
+
+function getDataRekap() {
+  var bulan = parseInt(document.getElementById('bulan').value);
+  var tahun = parseInt(document.getElementById('tahun').value);
+  var allData = getDataAbsensi();
+  var result = [];
+  for (var i = 0; i < allData.length; i++) {
+    var parts = allData[i].tanggal.split('-');
+    if (parseInt(parts[0]) === tahun && parseInt(parts[1]) === bulan) {
+      result.push(allData[i]);
+    }
+  }
+  result.sort(function(a,b) {
+    if (a.tanggal !== b.tanggal) return a.tanggal.localeCompare(b.tanggal);
+    return a.guru.localeCompare(b.guru);
+  });
+  return result;
+}
+
+function exportCSV() {
+  var bulan = parseInt(document.getElementById('bulan').value);
+  var tahun = parseInt(document.getElementById('tahun').value);
+  var data = getDataRekap();
+
+  if (data.length === 0) {
+    showNotif('notif-rekap', '❌ Tidak ada data untuk diekspor.', 'error');
+    return;
+  }
+
+  var csv = '\uFEFF';
+  csv += 'No,Nama Guru,Tanggal,Jam 1,Jam 2,Jam 3,Jam 4,Jam 5,Jam 6,Jam 7,Hadir\n';
+
+  var no = 0;
+  for (var d = 0; d < data.length; d++) {
+    no++;
+    var h = data[d].jam;
+    var cHadir = 0;
+    for (var j = 1; j <= 7; j++) {
+      var st = h[j] || 'Hadir';
+      if (st === 'Hadir') cHadir++;
+    }
+    csv += no + ',"' + data[d].guru + '","' + formatTanggal(data[d].tanggal) + '"';
+    for (var k = 1; k <= 7; k++) {
+      csv += ',"' + (h[k] || 'Hadir') + '"';
+    }
+    csv += ',' + cHadir + '\n';
+  }
+
+  downloadFile(csv, 'Rekap_Absensi_' + getBulanNama(bulan) + '_' + tahun + '.csv', 'text/csv;charset=utf-8');
+  showNotif('notif-rekap', '✅ File CSV berhasil di-download!', 'success');
+}
+
+function exportExcel() {
+  var bulan = parseInt(document.getElementById('bulan').value);
+  var tahun = parseInt(document.getElementById('tahun').value);
+  var data = getDataRekap();
+
+  if (data.length === 0) {
+    showNotif('notif-rekap', '❌ Tidak ada data untuk diekspor.', 'error');
+    return;
+  }
+
+  // Cek apakah XLSX tersedia (dari CDN)
+  if (typeof XLSX === 'undefined') {
+    showNotif('notif-rekap', '⚠️ Library Excel belum selesai di-load. Coba klik tombol lagi atau gunakan Download CSV.', 'warning');
+    return;
+  }
+
+  var rows = [['No','Nama Guru','Tanggal','Jam 1','Jam 2','Jam 3','Jam 4','Jam 5','Jam 6','Jam 7','Hadir']];
+  var no = 0;
+  for (var d = 0; d < data.length; d++) {
+    no++;
+    var h = data[d].jam;
+    var cHadir = 0;
+    for (var j = 1; j <= 7; j++) {
+      var st = h[j] || 'Hadir';
+      if (st === 'Hadir') cHadir++;
+    }
+    rows.push([
+      no,
+      data[d].guru,
+      formatTanggal(data[d].tanggal),
+      h[1]||'Hadir', h[2]||'Hadir', h[3]||'Hadir', h[4]||'Hadir',
+      h[5]||'Hadir', h[6]||'Hadir', h[7]||'Hadir',
+      cHadir
+    ]);
+  }
+
+  var wb = XLSX.utils.book_new();
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'Rekap Absensi');
+  XLSX.writeFile(wb, 'Rekap_Absensi_' + getBulanNama(bulan) + '_' + tahun + '.xlsx');
+  showNotif('notif-rekap', '✅ File Excel berhasil di-download!', 'success');
+}
+
+function downloadFile(content, filename, mime) {
+  var blob = new Blob([content], { type: mime });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ======================================================================
+// HALAMAN KELOLA DATA
+// ======================================================================
+
+function renderDataPage() {
+  var list = getGuruList();
+  var container = document.getElementById('daftar-guru-list');
+  container.innerHTML = '';
+  if (list.length === 0) {
+    container.innerHTML = '<p style="color:#94a3b8;">Belum ada guru.</p>';
+  } else {
+    for (var i = 0; i < list.length; i++) {
+      (function(idx, nama) {
+        var div = document.createElement('div');
+        div.style.cssText = 'display:flex;align-items:center;gap:4px;padding:6px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:0.82rem;';
+        
+        var span = document.createElement('span');
+        span.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;';
+        span.textContent = nama;
+        div.appendChild(span);
+        
+        var btnEdit = document.createElement('button');
+        btnEdit.textContent = '✎';
+        btnEdit.title = 'Edit nama';
+        btnEdit.className = 'btn-icon btn-icon-edit';
+        btnEdit.onclick = function() { editGuru(idx); };
+        div.appendChild(btnEdit);
+        
+        var btnHapus = document.createElement('button');
+        btnHapus.textContent = '✕';
+        btnHapus.title = 'Hapus guru ini';
+        btnHapus.className = 'btn-icon btn-icon-hapus';
+        btnHapus.onclick = function() { hapusGuru(idx); };
+        div.appendChild(btnHapus);
+        
+        container.appendChild(div);
+      })(i, list[i]);
+    }
+  }
+
+  // Render label jam editor
+  renderLabelJamEditor();
+}
+
+function renderLabelJamEditor() {
+  var labels = getLabelJam();
+  var container = document.getElementById('label-jam-editor');
+  if (!container) return;
+  container.innerHTML = '';
+  for (var i = 0; i < 7; i++) {
+    var div = document.createElement('div');
+    div.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+    var label = document.createElement('label');
+    label.style.cssText = 'font-size:0.82rem;font-weight:600;color:#475569;';
+    label.textContent = 'Jam ke-' + (i+1);
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'label-jam-input-' + i;
+    input.value = labels[i];
+    input.style.cssText = 'padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.9rem;';
+    div.appendChild(label);
+    div.appendChild(input);
+    container.appendChild(div);
+  }
+}
+
+function simpanLabelJamDariForm() {
+  var arr = [];
+  for (var i = 0; i < 7; i++) {
+    var input = document.getElementById('label-jam-input-' + i);
+    if (input) arr.push(input.value.trim() || LABEL_JAM_DEFAULT[i]);
+  }
+  simpanLabelJam(arr);
+  // Rebuild jam grid di halaman absensi
+  buildJamGrid();
+  showNotif('notif-label', '✅ Nama jam pelajaran berhasil disimpan!', 'success');
+}
+
+function resetLabelJamForm() {
+  showConfirmModal('Reset nama jam ke default?', function() {
+    resetLabelJam();
+    renderLabelJamEditor();
+    buildJamGrid();
+    showNotif('notif-label', '↻ Nama jam direset ke default.', 'warning');
+  });
+}
+
+function importDaftarGuru() {
+  var fileInput = document.getElementById('import-excel-input');
+  var file = fileInput.files[0];
+  if (!file) { showNotif('notif-data', '❌ Pilih file Excel/CSV terlebih dahulu!', 'error'); return; }
+
+  var fileName = file.name.toLowerCase();
+
+  function prosesNama(nama) {
+    nama = nama.replace(/^"|"$/g, '').replace(/^\s+|\s+$/g, '');
+    // Skip header, nomor, atau nilai kosong
+    if (!nama || nama.length < 2) return null;
+    if (/^(no|nama|name|nrp|nip|nik|n i k|n i p|#|-|NO|NAMA|NAME)$/i.test(nama)) return null;
+    // Skip kalau isinya cuma angka (nomor urut)
+    if (/^\d+$/.test(nama)) return null;
+    return nama;
+  }
+
+  function tambahKeList(names) {
+    var list = getGuruList();
+    var added = 0, skipped = 0;
+    for (var n = 0; n < names.length; n++) {
+      var name = names[n];
+      if (!name || name.length < 2) continue;
+      var exists = false;
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].toLowerCase() === name.toLowerCase()) { exists = true; break; }
+      }
+      if (!exists) { list.push(name); added++; }
+      else { skipped++; }
+    }
+    if (added === 0) {
+      showNotif('notif-data', '⚠️ Tidak ada guru baru ditemukan. ' + skipped + ' nama sudah ada.', 'warning');
+    } else {
+      simpanGuruList(list);
+      renderDataPage();
+      renderTeacherList();
+      showNotif('notif-data', '✅ Berhasil menambahkan ' + added + ' guru! ' + skipped + ' dilewati (sudah ada).', 'success');
+    }
+    fileInput.value = '';
+  }
+
+  // === BACA FILE EXCEL (.xlsx / .xls) via SheetJS ===
+  if (fileName.indexOf('.xlsx') !== -1 || fileName.indexOf('.xls') !== -1) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        if (typeof XLSX === 'undefined') {
+          showNotif('notif-data', '⏳ Library Excel belum siap. Coba lagi atau gunakan file CSV.', 'warning');
+          return;
+        }
+        var data = new Uint8Array(e.target.result);
+        var workbook = XLSX.read(data, { type: 'array' });
+        var sheet = workbook.Sheets[workbook.SheetNames[0]];
+        var json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+        var names = [];
+        for (var r = 0; r < json.length; r++) {
+          var row = json[r];
+          // Coba kolom pertama, jika bukan nama coba kolom kedua
+          var name = null;
+          if (row.length > 0) name = prosesNama('' + row[0]);
+          if (!name && row.length > 1) name = prosesNama('' + row[1]);
+          if (name) names.push(name);
+        }
+        if (names.length === 0) {
+          showNotif('notif-data', '❌ Tidak dapat membaca nama guru dari file. Pastikan formatnya: baris per baris, kolom pertama = nama guru.', 'error');
+          return;
+        }
+        // Hapus duplikat dalam file
+        var unique = {};
+        var filtered = [];
+        for (var u = 0; u < names.length; u++) {
+          if (!unique[names[u].toLowerCase()]) {
+            unique[names[u].toLowerCase()] = true;
+            filtered.push(names[u]);
+          }
+        }
+        tambahKeList(filtered);
+      } catch(err) {
+        showNotif('notif-data', '❌ Gagal membaca file Excel: ' + err.message, 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    return;
+  }
+
+  // === BACA FILE CSV ===
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var content = e.target.result;
+      var lines = content.split('\n');
+      var names = [];
+      for (var i = 0; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        var cells = lines[i].split(',');
+        var name = null;
+        if (cells.length > 0) name = prosesNama(cells[0]);
+        if (!name && cells.length > 1) name = prosesNama(cells[1]);
+        if (name) names.push(name);
+      }
+      if (names.length === 0) {
+        showNotif('notif-data', '❌ Tidak dapat membaca nama guru dari file CSV.', 'error');
+        return;
+      }
+      // Hapus duplikat dalam file
+      var unique = {};
+      var filtered = [];
+      for (var u = 0; u < names.length; u++) {
+        if (!unique[names[u].toLowerCase()]) {
+          unique[names[u].toLowerCase()] = true;
+          filtered.push(names[u]);
+        }
+      }
+      tambahKeList(filtered);
+    } catch(err) {
+      showNotif('notif-data', '❌ Gagal membaca file CSV: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function tambahGuru() {
+  var input = document.getElementById('tambah-guru-input');
+  var nama = input.value.trim();
+  if (!nama) { showNotif('notif-data', '❌ Masukkan nama guru!', 'error'); return; }
+
+  var list = getGuruList();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] === nama) {
+      showNotif('notif-data', '⚠️ Guru "' + nama + '" sudah ada!', 'warning');
+      return;
+    }
+  }
+
+  list.push(nama);
+  simpanGuruList(list);
+  renderDataPage();
+  input.value = '';
+  showNotif('notif-data', '✅ Guru "' + nama + '" berhasil ditambahkan!', 'success');
+}
+
+function hapusGuru(idx) {
+  var list = getGuruList();
+  var nama = list[idx];
+  showConfirmModal('Hapus guru <strong>"' + nama + '"</strong>?<br><small style="color:#64748b;">Data absensi guru ini tetap tersimpan.</small>', function() {
+    list.splice(idx, 1);
+    simpanGuruList(list);
+    renderDataPage();
+    renderTeacherList();
+    showNotif('notif-data', '✅ Guru "' + nama + '" berhasil dihapus.', 'success');
+  });
+}
+
+function editGuru(idx) {
+  var list = getGuruList();
+  var oldNama = list[idx];
+  var newNama = prompt('Edit nama guru:', oldNama);
+  if (!newNama || newNama.trim() === '') return;
+  newNama = newNama.trim();
+  if (newNama === oldNama) return;
+
+  // Cek duplikat
+  for (var i = 0; i < list.length; i++) {
+    if (i !== idx && list[i] === newNama) {
+      showNotif('notif-data', '⚠️ Nama "' + newNama + '" sudah ada!', 'warning');
+      return;
+    }
+  }
+
+  // Update daftar guru
+  list[idx] = newNama;
+  simpanGuruList(list);
+
+  // Update juga di data absensi (agar tidak kehilangan riwayat)
+  var absensi = getDataAbsensi();
+  var updated = 0;
+  for (var a = 0; a < absensi.length; a++) {
+    if (absensi[a].guru === oldNama) {
+      absensi[a].guru = newNama;
+      updated++;
+    }
+  }
+  if (updated > 0) simpanDataAbsensi(absensi);
+
+  renderDataPage();
+  // Jika sedang di halaman absensi, refresh daftar guru dan reset pilihan
+  if (selectedTeacher === oldNama) {
+    selectedTeacher = null;
+    document.getElementById('form-jam').classList.add('hidden');
+  }
+  renderTeacherList();
+  showNotif('notif-data', '✅ Nama guru berhasil diubah dari "' + oldNama + '" menjadi "' + newNama + '". ' + updated + ' data absensi ikut diperbarui.', 'success');
+}
+
+function tambahGuruCepat() {
+  var nama = prompt('Masukkan nama guru baru:');
+  if (!nama || nama.trim() === '') return;
+  nama = nama.trim();
+
+  var list = getGuruList();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] === nama) {
+      showNotif('notif-absensi', '⚠️ Guru "' + nama + '" sudah ada!', 'warning');
+      return;
+    }
+  }
+
+  list.push(nama);
+  simpanGuruList(list);
+  renderTeacherList();
+  showNotif('notif-absensi', '✅ Guru "' + nama + '" berhasil ditambahkan!', 'success');
+}
+
+function hapusSemuaData() {
+  showConfirmModal('⚠️ Hapus SEMUA data absensi?<br><small style="color:#dc2626;">Data tidak bisa dikembalikan!</small>', function() {
+    simpanDataAbsensi([]);
+    showNotif('notif-data', '✅ Semua data absensi berhasil dihapus.', 'success');
+    var rekapContainer = document.getElementById('rekap-container');
+    if (rekapContainer) rekapContainer.style.display = 'none';
+  });
+}
+
+function hapusSemuaGuru() {
+  showConfirmModal('⚠️ Hapus SEMUA guru dari daftar?<br><small style="color:#dc2626;">Daftar guru akan kosong! Gunakan "Reset ke Default" untuk mengembalikan.</small>', function() {
+    simpanGuruList([]);
+    renderDataPage();
+    renderTeacherList();
+    showNotif('notif-data', '✅ Semua guru berhasil dihapus. Daftar guru kosong.', 'success');
+  });
+}
+
+function resetDaftarGuruDefault() {
+  showConfirmModal('Reset daftar guru ke default?<br><small style="color:#ca8a04;">Semua guru tambahan akan hilang, 16 guru default akan kembali.</small>', function() {
+    simpanGuruList(GURU_DEFAULT);
+    renderDataPage();
+    renderTeacherList();
+    showNotif('notif-data', '✅ Daftar guru direset ke default (' + GURU_DEFAULT.length + ' guru).', 'success');
+  });
+}
+
+function exportDataJSON() {
+  var data = {
+    daftar_guru: getGuruList(),
+    data_absensi: getDataAbsensi(),
+    exportDate: new Date().toISOString()
+  };
+  var json = JSON.stringify(data, null, 2);
+  downloadFile(json, 'Backup_Absensi_Guru_' + new Date().toISOString().slice(0,10) + '.json', 'application/json');
+  showNotif('notif-data', '✅ Backup data berhasil di-download!', 'success');
+}
+
+function exportDataJSONMini() {
+    var data = {
+      daftar_guru: getGuruList(),
+      data_absensi: getDataAbsensi(),
+      label_jam: getLabelJam(),
+      admin_password: getAdminPass()
+    };
+    var json = JSON.stringify(data, null, 2);
+    // Tampilkan di halaman
+    var el = document.createElement('div');
+    el.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:white;z-index:99999;overflow:auto;padding:20px;font-size:12px;font-family:monospace;white-space:pre;';
+    el.textContent = json;
+    document.body.appendChild(el);
+    showNotif('notif-data', '✅ Data ditampilkan!', 'success');
+}
+
+function exportDaftarGuru() {
+  var list = getGuruList();
+  if (list.length === 0) {
+    showNotif('notif-data', '❌ Daftar guru kosong!', 'error');
+    return;
+  }
+
+  // --- CSV ---
+  var csv = '\uFEFF';
+  csv += 'No,Nama Guru\n';
+  for (var i = 0; i < list.length; i++) {
+    csv += (i + 1) + ',"' + list[i] + '"\n';
+  }
+  downloadFile(csv, 'Daftar_Guru_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv;charset=utf-8');
+  showNotif('notif-data', '✅ File Daftar_Guru.csv berhasil di-download! Buka dengan Excel.', 'success');
+}
+
+function importDataJSON(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (data.daftar_guru) simpanGuruList(data.daftar_guru);
+      if (data.data_absensi) simpanDataAbsensi(data.data_absensi);
+      var count = data.data_absensi ? data.data_absensi.length : 0;
+      var guruCount = data.daftar_guru ? data.daftar_guru.length : 0;
+      showNotif('notif-data', '✅ Data berhasil direstore! ' + count + ' data absensi, ' + guruCount + ' guru.', 'success');
+      renderDataPage();
+    } catch(err) {
+      showNotif('notif-data', '❌ File JSON tidak valid!', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ======================================================================
+function initPage() {
+  // Init Netlify DB (otomatis jika di-deploy ke Netlify)
+  initNetlifyDb();
+
+  // Init Hijri date picker (set ke hari ini otomatis)
+  initHijriPicker();
+
+  // Set bulan rekap ke bulan Hijriyah saat ini
+  var now = getHijriSekarang();
+  document.getElementById('bulan').value = now.m;
+
+  // Init tahun rekap
+  initTahunHijri();
+
+  // Cek status admin (sessionStorage)
+  cekStatusAdmin();
+
+  // Build grid jam
+  buildJamGrid();
+
+  // Render daftar guru
+  renderTeacherList();
+  renderRingkasanHariIni();
+  renderDataPage();
+  renderLabelJamEditor();
+
+  // Event: ganti tanggal Hijriyah -> refresh ringkasan
+  var hijriInputs = ['tgl-tanggal', 'tgl-bulan', 'tgl-tahun'];
+  for (var i = 0; i < hijriInputs.length; i++) {
+    document.getElementById(hijriInputs[i]).addEventListener('change', function() {
+      renderRingkasanHariIni();
+      if (selectedTeacher) cekDataSudahAda();
+    });
+  }
+
+  // Sync data dari Netlify setelah halaman siap
+  setTimeout(function() { syncFromNetlify(); }, 500);
+
+  // Update status Netlify DB
+  setTimeout(function() {
+    var fbEl = document.getElementById('fb-status');
+    if (fbEl) {
+      if (netlifyReady) {
+        fbEl.textContent = '☁️ Database: Online (Netlify)';
+        fbEl.style.background = '#dcfce7';
+        fbEl.style.color = '#15803d';
+        var btnPush = document.getElementById('btn-push-netlify');
+        if (btnPush) btnPush.style.display = 'inline-flex';
+      } else if (isNetlify()) {
+        fbEl.textContent = '☁️ Database: Menghubungkan...';
+        fbEl.style.background = '#fef9c3';
+        fbEl.style.color = '#a16207';
+      } else {
+        fbEl.textContent = '💾 Database: Lokal (LocalStorage)';
+        fbEl.style.background = '#fef9c3';
+        fbEl.style.color = '#a16207';
+      }
+    }
+  }, 600);
+
+  // Enter key pada input password admin
+  document.getElementById('admin-pass-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') adminLoginSubmit();
+  });
+}
+
+// Jalankan setelah halaman selesai dimuat
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPage);
+} else {
+  initPage();
+}
+</script>
+</body>
+</html>
